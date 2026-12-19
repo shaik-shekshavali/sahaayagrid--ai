@@ -1,0 +1,74 @@
+@'
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07111f">
+<title>SAHAAYAGRID AI | Flood Coordination</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,Segoe UI,Arial,sans-serif;background:#07111f;color:#f4f7fb;min-height:100vh}
+nav{height:76px;padding:0 8%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff15;background:#091525}
+.logo{font-size:22px;font-weight:800;letter-spacing:1px;color:#fff}
+.logo span{color:#40d9c2}
+.status{font-size:12px;color:#48dfbd;border:1px solid #247c70;padding:8px 13px;border-radius:30px}
+main{max-width:1120px;margin:auto;padding:85px 25px}
+.tag{color:#40d9c2;font-size:12px;letter-spacing:3px;font-weight:700;margin-bottom:22px}
+h1{font-size:clamp(38px,6vw,68px);line-height:1.08;max-width:850px;margin-bottom:25px}
+h1 span{color:#40d9c2}
+.desc{color:#a8b8ca;font-size:17px;line-height:1.8;max-width:720px}
+.actions{display:flex;gap:16px;flex-wrap:wrap;margin-top:38px}
+a{padding:16px 25px;border-radius:10px;text-decoration:none;font-weight:700;transition:.2s}
+.primary{background:#40d9c2;color:#07111f}
+.secondary{border:1px solid #52667b;color:#fff}
+a:hover{transform:translateY(-3px);filter:brightness(1.12)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:75px}
+.card{padding:25px;background:#101f31;border:1px solid #ffffff12;border-radius:15px}
+.card .icon{font-size:25px;margin-bottom:18px}
+.card h3{font-size:16px;margin-bottom:10px}
+.card p{font-size:13px;line-height:1.7;color:#9eafc2}
+footer{border-top:1px solid #ffffff15;padding:25px;text-align:center;color:#8495a8;font-size:12px}
+@media(max-width:700px){nav{padding:0 20px}.cards{grid-template-columns:1fr}main{padding-top:60px}.status{font-size:10px}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">SAHAAYA<span>GRID</span> AI</div>
+  <div class="status">● PROTOTYPE LIVE</div>
+</nav>
+<main>
+  <div class="tag">INTELLIGENT DISASTER RESPONSE ECOSYSTEM</div>
+  <h1>Connecting Relief.<br><span>Saving Communities.</span></h1>
+  <p class="desc">
+    An AI-assisted, offline-first flood relief coordination platform
+    designed to connect emergency help seekers with relief coordinators
+    through location-aware reporting, incident tracking and resource
+    coordination.
+  </p>
+  <div class="actions">
+    <a class="primary" href="/web/help.html">Request Emergency Help →</a>
+    <a class="secondary" href="/dashboard/index.html">Coordinator Dashboard ↗</a>
+  </div>
+  <section class="cards">
+    <div class="card">
+      <div class="icon">📍</div>
+      <h3>Location-Aware Reporting</h3>
+      <p>Capture emergency requests with GPS-based location information.</p>
+    </div>
+    <div class="card">
+      <div class="icon">⚡</div>
+      <h3>Offline-First Support</h3>
+      <p>Store requests locally and synchronize them when connectivity returns.</p>
+    </div>
+    <div class="card">
+      <div class="icon">🛡️</div>
+      <h3>Coordinator Oversight</h3>
+      <p>Review incidents, track relief activities and maintain an audit trail.</p>
+    </div>
+  </section>
+</main>
+<footer>SAHAAYAGRID AI · Academic Demonstration Prototype · Human-supervised response</footer>
+</body>
+</html>
+'@ | Set-Content -Path "D:\sahaayagrid-ai\index.html" -Encoding UTF8
