@@ -1,0 +1,1217 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071426">
+  <title>SAHAAYAGRID AI — Emergency Help</title>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+    :root {
+      --bg: #071426;
+      --panel: rgba(15, 35, 59, .82);
+      --panel2: #102944;
+      --line: rgba(148, 190, 220, .15);
+      --text: #edf7ff;
+      --muted: #91a9bf;
+      --cyan: #35d7f2;
+      --blue: #398cff;
+      --green: #40dfaa;
+      --red: #ff5368;
+      --amber: #ffc66d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: "DM Sans", sans-serif;
+      background:
+        radial-gradient(ellipse at 12% 0%, rgba(27, 112, 180, .22), transparent 38%),
+        radial-gradient(ellipse at 90% 20%, rgba(0, 203, 220, .12), transparent 32%),
+        linear-gradient(145deg, #06101f, #091c31 55%, #071426);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .15;
+      background-image: linear-gradient(rgba(120,190,220,.06) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(120,190,220,.06) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: linear-gradient(to bottom, black, transparent 85%);
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .shell {
+      width: min(1120px, calc(100% - 32px));
+      margin: auto;
+      padding: 28px 0 55px;
+      position: relative;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      color: #031522;
+      font-size: 23px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #72f0ff, #318eff);
+      box-shadow: 0 8px 30px rgba(53,215,242,.22);
+    }
+
+    .brand h1 {
+      font: 700 18px "Space Grotesk", sans-serif;
+      letter-spacing: 1.2px;
+      margin: 0;
+    }
+
+    .brand small {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 2px;
+      margin-top: 3px;
+    }
+
+    .top-status {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(12, 31, 52, .8);
+      color: #cce3f5;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .5px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 12px currentColor;
+    }
+
+    .dot.offline { background: var(--red); }
+    .dot.amber { background: var(--amber); }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 34px;
+      border: 1px solid rgba(77, 192, 232, .2);
+      border-radius: 26px;
+      background:
+        linear-gradient(115deg, rgba(19, 65, 100, .85), rgba(12, 35, 61, .88)),
+        var(--panel);
+      box-shadow: 0 25px 70px rgba(0,0,0,.22);
+      margin-bottom: 22px;
+    }
+
+    .hero::after {
+      content: "〰";
+      position: absolute;
+      right: 25px;
+      bottom: -55px;
+      font-size: 210px;
+      line-height: 1;
+      color: rgba(66, 207, 240, .08);
+      transform: rotate(-15deg);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      color: var(--cyan);
+      font-size: 10px;
+      letter-spacing: 2.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .hero h2 {
+      max-width: 680px;
+      font: 700 clamp(27px, 4vw, 42px) "Space Grotesk", sans-serif;
+      line-height: 1.12;
+      margin: 13px 0 12px;
+    }
+
+    .hero h2 span {
+      color: var(--cyan);
+    }
+
+    .hero p {
+      max-width: 650px;
+      color: #b4c9dc;
+      line-height: 1.7;
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .notice {
+      margin-top: 22px;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 13px;
+      border: 1px solid rgba(255,198,109,.25);
+      border-radius: 10px;
+      background: rgba(255,198,109,.07);
+      color: #ffd99e;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .7px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 21px;
+      background: linear-gradient(145deg, rgba(17, 41, 67, .94), rgba(10, 29, 50, .94));
+      box-shadow: 0 16px 45px rgba(0,0,0,.16);
+      overflow: hidden;
+    }
+
+    .card-head {
+      padding: 21px 23px 17px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-head h3 {
+      margin: 0;
+      font: 700 16px "Space Grotesk", sans-serif;
+    }
+
+    .card-head p {
+      color: var(--muted);
+      margin: 5px 0 0;
+      font-size: 11px;
+    }
+
+    .card-body { padding: 22px 23px 24px; }
+
+    .field { margin-bottom: 19px; }
+
+    .field label {
+      display: block;
+      margin-bottom: 9px;
+      color: #c9dced;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .field select, .field textarea, .field input {
+      width: 100%;
+      color: var(--text);
+      outline: none;
+      border: 1px solid rgba(143,184,215,.2);
+      border-radius: 12px;
+      background: rgba(4, 17, 31, .58);
+      padding: 13px 14px;
+      transition: .2s ease;
+    }
+
+    .field select:focus, .field textarea:focus, .field input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(53,215,242,.1);
+    }
+
+    .field select option { background: #102944; }
+    .field textarea { min-height: 125px; resize: vertical; line-height: 1.6; }
+    .field input::placeholder, .field textarea::placeholder { color: #6f879d; }
+
+    .helper {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.6;
+      margin-top: 7px;
+    }
+
+    .tool-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      border: 1px solid rgba(130,183,215,.22);
+      border-radius: 11px;
+      padding: 11px 14px;
+      color: #d9efff;
+      background: rgba(37, 74, 107, .45);
+      font-size: 12px;
+      font-weight: 700;
+      transition: transform .18s, border-color .18s, background .18s;
+    }
+
+    .btn:hover { transform: translateY(-2px); border-color: var(--cyan); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+    .btn-primary {
+      border: 0;
+      color: #031522;
+      background: linear-gradient(110deg, #56e6f4, #469bff);
+      box-shadow: 0 9px 25px rgba(53, 180, 240, .2);
+    }
+
+    .btn-danger {
+      border: 0;
+      color: white;
+      background: linear-gradient(110deg, #ff5368, #e52e52);
+      box-shadow: 0 10px 26px rgba(255,83,104,.2);
+    }
+
+    .btn-wide { width: 100%; padding: 15px; font-size: 13px; }
+    .btn-small { padding: 8px 11px; font-size: 10px; }
+
+    .status-message {
+      min-height: 20px;
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .status-message.error { color: #ff8c9a; }
+    .status-message.success { color: var(--green); }
+
+    .analysis-box {
+      display: none;
+      margin-top: 15px;
+      border: 1px solid rgba(53,215,242,.2);
+      border-radius: 13px;
+      padding: 14px;
+      background: rgba(53,215,242,.06);
+    }
+
+    .analysis-box strong {
+      display: block;
+      color: var(--cyan);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .analysis-box p {
+      color: #c3d8e9;
+      font-size: 12px;
+      line-height: 1.6;
+      margin: 0;
+      white-space: pre-wrap;
+    }
+
+    .side-stack { display: grid; gap: 20px; }
+
+    .signal-card {
+      padding: 19px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: rgba(4, 19, 34, .5);
+      margin-bottom: 17px;
+    }
+
+    .signal-icon {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: rgba(53,215,242,.1);
+      color: var(--cyan);
+      font-size: 19px;
+    }
+
+    .signal-card strong { display: block; font-size: 12px; }
+    .signal-card small { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+
+    .tracker { padding: 21px 22px 22px; }
+
+    .tracker-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .tracker-title h3 {
+      font: 700 16px "Space Grotesk", sans-serif;
+      margin: 0;
+    }
+
+    .tracker-title span { color: var(--muted); font-size: 10px; }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      position: relative;
+      margin: 8px 0 23px;
+    }
+
+    .steps::before {
+      content: "";
+      height: 2px;
+      background: rgba(139,174,201,.2);
+      position: absolute;
+      top: 13px;
+      left: 10%;
+      right: 10%;
+    }
+
+    .step { position: relative; text-align: center; z-index: 1; }
+
+    .step-circle {
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 8px;
+      background: #18334e;
+      border: 2px solid #45627c;
+      color: #8ea7bb;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .step.done .step-circle {
+      color: #03202a;
+      border-color: var(--cyan);
+      background: var(--cyan);
+      box-shadow: 0 0 15px rgba(53,215,242,.25);
+    }
+
+    .step.current .step-circle {
+      color: #071426;
+      border-color: var(--amber);
+      background: var(--amber);
+      box-shadow: 0 0 15px rgba(255,198,109,.28);
+    }
+
+    .step-label {
+      color: #829bb0;
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: .4px;
+      line-height: 1.4;
+    }
+
+    .step.done .step-label, .step.current .step-label { color: #dcefff; }
+
+    .tracker-list { display: grid; gap: 10px; }
+
+    .incident {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 13px;
+      background: rgba(4,18,32,.45);
+    }
+
+    .incident-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .incident strong { font-size: 12px; }
+    .incident p { color: #9fb6c9; font-size: 11px; line-height: 1.5; margin: 7px 0; }
+    .incident small { color: #718ba2; font-size: 9px; }
+
+    .tag {
+      white-space: nowrap;
+      border-radius: 999px;
+      padding: 5px 8px;
+      font-size: 9px;
+      font-weight: 800;
+      color: #b9eaff;
+      background: rgba(53,215,242,.1);
+      border: 1px solid rgba(53,215,242,.16);
+    }
+
+    .tag.critical { color: #ff9eaa; background: rgba(255,83,104,.1); border-color: rgba(255,83,104,.2); }
+    .tag.delivered { color: #80f0c5; background: rgba(64,223,170,.1); }
+
+    .empty {
+      text-align: center;
+      color: #8199ad;
+      padding: 22px 10px;
+      font-size: 11px;
+      border: 1px dashed rgba(140,180,210,.2);
+      border-radius: 12px;
+    }
+
+    .footer {
+      text-align: center;
+      color: #718ba2;
+      font-size: 10px;
+      line-height: 1.8;
+      margin-top: 25px;
+    }
+
+    .footer b { color: #9ccfe5; }
+
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; }
+      .hero { padding: 27px 23px; }
+    }
+
+    @media (max-width: 520px) {
+      .shell { width: min(100% - 22px, 1120px); padding-top: 17px; }
+      .topbar { align-items: flex-start; }
+      .brand h1 { font-size: 15px; }
+      .brand-mark { width: 40px; height: 40px; }
+      .top-status { max-width: 130px; }
+      .pill { font-size: 9px; padding: 7px 9px; }
+      .hero { border-radius: 19px; padding: 24px 19px; }
+      .card-head, .card-body, .tracker { padding-left: 17px; padding-right: 17px; }
+      .step-label { font-size: 7px; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">S</div>
+        <div>
+          <h1>SAHAAYAGRID AI</h1>
+          <small>COMMUNITY EMERGENCY NETWORK</small>
+        </div>
+      </div>
+
+      <div class="top-status">
+        <div class="pill"><span class="dot" id="netDot"></span><span id="netBadge">ONLINE</span></div>
+        <div class="pill"><span class="dot amber"></span>HELP SEEKER</div>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">Resilient Flood Response System</div>
+      <h2>Help is one message away.<br><span>Your safety comes first.</span></h2>
+      <p>
+        Share your emergency details with the coordination team.
+        Your request can be saved offline and synchronized when connectivity returns.
+      </p>
+      <div class="notice">⚠ SIMULATION ONLY · COORDINATOR APPROVAL REQUIRED</div>
+    </section>
+
+    <section class="layout">
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3>Emergency Assistance Request</h3>
+            <p>Send your situation to the relief coordination team</p>
+          </div>
+          <span class="tag critical">SOS PORTAL</span>
+        </div>
+
+        <div class="card-body">
+          <div class="field">
+            <label for="lang">Preferred language</label>
+            <select id="lang">
+              <option value="en">English</option>
+              <option value="te">తెలుగు (Telugu)</option>
+              <option value="hi">हिन्दी (Hindi)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="category">Emergency category</label>
+            <select id="category">
+              <option value="medical">Medical / Rescue — Critical</option>
+              <option value="water">Drinking Water</option>
+              <option value="food">Food / Essential Supplies</option>
+              <option value="shelter">Shelter / Evacuation</option>
+              <option value="other">Other Emergency</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="msg">Describe your emergency</label>
+            <textarea id="msg" maxlength="1200"
+              placeholder="Example: We are 5 people trapped near the flooded bridge. One person needs urgent medical help."></textarea>
+            <div class="helper">Include the number of people, nearby landmark and type of help required. Do not share passwords or sensitive personal information.</div>
+            <div class="tool-row">
+              <button class="btn" id="micBtn" type="button">🎙 Voice Input</button>
+              <button class="btn" id="gpsBtn" type="button">◎ Get My Location</button>
+              <button class="btn" id="analyzeBtn" type="button">✦ Analyze Request</button>
+            </div>
+          </div>
+
+          <div class="signal-card">
+            <div class="signal-icon">⌖</div>
+            <div>
+              <strong>Location status</strong>
+              <small id="gpsStatus">Location not captured yet</small>
+            </div>
+          </div>
+
+          <div class="analysis-box" id="analysisResult">
+            <strong>AI ADVISORY ANALYSIS</strong>
+            <p id="analysisText"></p>
+          </div>
+
+          <button class="btn btn-danger btn-wide" id="saveBtn" type="button">
+            SEND EMERGENCY REQUEST
+          </button>
+
+          <div class="tool-row">
+            <button class="btn" id="syncBtn" type="button">↻ Sync Saved Requests</button>
+            <button class="btn" id="voiceBriefBtn" type="button">🔊 Voice Briefing</button>
+          </div>
+
+          <p class="status-message" id="statusMsg" role="status" aria-live="polite"></p>
+        </div>
+      </article>
+
+      <div class="side-stack">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Connectivity & Support</h3>
+              <p>Local-first emergency reporting</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="signal-card">
+              <div class="signal-icon">◉</div>
+              <div>
+                <strong id="connectionTitle">Network connected</strong>
+                <small id="connectionText">Requests can be synchronized</small>
+              </div>
+            </div>
+            <div class="signal-card">
+              <div class="signal-icon">▣</div>
+              <div>
+                <strong>Offline request storage</strong>
+                <small>Drafts remain on this device until sync succeeds</small>
+              </div>
+            </div>
+            <div class="signal-card">
+              <div class="signal-icon">♙</div>
+              <div>
+                <strong>Human-reviewed response</strong>
+                <small>AI provides advisory analysis only. A coordinator reviews requests.</small>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="tracker">
+            <div class="tracker-title">
+              <h3>Relief Progress Tracker</h3>
+              <span>5-STEP STATUS</span>
+            </div>
+
+            <div class="steps" id="stepper">
+              <div class="step current"><div class="step-circle">1</div><div class="step-label">QUEUED</div></div>
+              <div class="step"><div class="step-circle">2</div><div class="step-label">REVIEW</div></div>
+              <div class="step"><div class="step-circle">3</div><div class="step-label">ASSIGNED</div></div>
+              <div class="step"><div class="step-circle">4</div><div class="step-label">EN ROUTE</div></div>
+              <div class="step"><div class="step-circle">5</div><div class="step-label">DELIVERED</div></div>
+            </div>
+
+            <div class="tracker-list" id="trackerList">
+              <div class="empty">Your submitted requests will appear here.</div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <b>SAHAAYAGRID AI</b> · Flood Relief Coordination Prototype<br>
+      This is a demonstration system. It does not contact emergency services or dispatch rescue teams.
+      In a real emergency, contact your local emergency services directly.
+    </footer>
+  </main>
+
+  <script>
+    "use strict";
+
+    const API = "http://localhost:4000/api/v1";
+    const DB_NAME = "sahaayagrid_db";
+    const STORE_NAME = "queue";
+
+    let currentCoords = null;
+    let recognition = null;
+    let lastAnalysis = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function setMessage(message, type = "") {
+      const el = $("statusMsg");
+      el.textContent = message;
+      el.className = "status-message " + type;
+    }
+
+    async function apiRequest(path, options = {}) {
+      const response = await fetch(API + path, {
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          ...(options.headers || {})
+        }
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(data.error || data.message || `Server error (${response.status})`);
+      }
+
+      return data;
+    }
+
+    // IndexedDB: locally stores unsynchronized emergency requests.
+    function openDb() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, 1);
+
+        request.onupgradeneeded = () => {
+          const db = request.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: "clientId" });
+          }
+        };
+
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function putQueue(item) {
+      const db = await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(item);
+        tx.oncomplete = () => { db.close(); resolve(); };
+        tx.onerror = () => { db.close(); reject(tx.error); };
+      });
+    }
+
+    async function getAllQueue() {
+      const db = await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const request = tx.objectStore(STORE_NAME).getAll();
+        request.onsuccess = () => { db.close(); resolve(request.result || []); };
+        request.onerror = () => { db.close(); reject(request.error); };
+      });
+    }
+
+    async function deleteQueueItems(clientIds) {
+      if (!clientIds.length) return;
+      const db = await openDb();
+
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        const store = tx.objectStore(STORE_NAME);
+        clientIds.forEach(id => store.delete(id));
+        tx.oncomplete = () => { db.close(); resolve(); };
+        tx.onerror = () => { db.close(); reject(tx.error); };
+      });
+    }
+
+    function updateNetworkStatus() {
+      const online = navigator.onLine;
+      $("netBadge").textContent = online ? "ONLINE" : "OFFLINE";
+      $("netDot").classList.toggle("offline", !online);
+      $("connectionTitle").textContent = online ? "Network connected" : "No internet connection";
+      $("connectionText").textContent = online
+        ? "Saved requests can be synchronized"
+        : "New requests will stay on this device";
+    }
+
+    function makeClientId() {
+      if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+      return "SG_" + Date.now() + "_" + Math.random().toString(16).slice(2);
+    }
+
+    async function captureLocation() {
+      if (!navigator.geolocation) {
+        throw new Error("Geolocation is not supported by this browser.");
+      }
+
+      $("gpsStatus").textContent = "Requesting device location...";
+
+      return new Promise((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(
+          async (position) => {
+            const coords = {
+              lat: position.coords.latitude,
+              lng: position.coords.longitude,
+              accuracy: position.coords.accuracy
+            };
+
+            try {
+              // Server-side validation is advisory; keep GPS coordinates if endpoint is unavailable.
+              await apiRequest("/gps/validate", {
+                method: "POST",
+                body: JSON.stringify({ coords })
+              });
+            } catch (error) {
+              console.warn("GPS validation endpoint unavailable:", error.message);
+            }
+
+            currentCoords = coords;
+            $("gpsStatus").textContent =
+              `Location captured · ${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)} · ±${Math.round(coords.accuracy)}m`;
+            resolve(coords);
+          },
+          (error) => {
+            const messages = {
+              1: "Location permission denied. Allow location access in browser settings.",
+              2: "Device location is unavailable. Try again near an open area.",
+              3: "Location request timed out. Please try again."
+            };
+            $("gpsStatus").textContent = messages[error.code] || "Unable to get location.";
+            reject(new Error(messages[error.code] || "Unable to get location."));
+          },
+          { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 }
+        );
+      });
+    }
+
+    $("gpsBtn").addEventListener("click", async () => {
+      $("gpsBtn").disabled = true;
+      try {
+        await captureLocation();
+        setMessage("Device location captured successfully.", "success");
+      } catch (error) {
+        setMessage(error.message, "error");
+      } finally {
+        $("gpsBtn").disabled = false;
+      }
+    });
+
+    // Browser speech recognition. Availability depends on the browser.
+    $("micBtn").addEventListener("click", () => {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      if (!SpeechRecognition) {
+        setMessage("Voice input is not supported in this browser. Try Microsoft Edge or Chrome.", "error");
+        return;
+      }
+
+      if (recognition) {
+        recognition.stop();
+        recognition = null;
+        $("micBtn").textContent = "🎙 Voice Input";
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      const language = $("lang").value;
+      recognition.lang = language === "te" ? "te-IN" : language === "hi" ? "hi-IN" : "en-IN";
+      recognition.interimResults = false;
+      recognition.continuous = false;
+
+      recognition.onstart = () => {
+        $("micBtn").textContent = "■ Stop Listening";
+        setMessage("Listening... Please describe your emergency.");
+      };
+
+      recognition.onresult = (event) => {
+        const spokenText = event.results[0][0].transcript;
+        $("msg").value = ($("msg").value + " " + spokenText).trim();
+        setMessage("Voice input added to your request.", "success");
+      };
+
+      recognition.onerror = (event) => {
+        setMessage("Voice input error: " + event.error, "error");
+      };
+
+      recognition.onend = () => {
+        recognition = null;
+        $("micBtn").textContent = "🎙 Voice Input";
+      };
+
+      recognition.start();
+    });
+
+    function localAdvisory(text, category) {
+      const content = text.toLowerCase();
+      const criticalWords = [
+        "trapped", "urgent", "injured", "medical", "bleeding",
+        "child", "elderly", "pregnant", "rescue", "drowning",
+        "stranded", "చిక్కు", "గాయ", "అత్యవసర", "बचाओ", "घायल"
+      ];
+
+      const critical = category === "medical" ||
+        criticalWords.some(word => content.includes(word));
+
+      return {
+        priority: critical ? "CRITICAL" : "HIGH",
+        source: "LOCAL_RULE_BASED_ADVISORY",
+        analysisOnly: true,
+        message: critical
+          ? "Potentially urgent situation detected. A coordinator must verify this request and decide the next action."
+          : "Request recorded for coordinator review. Priority should be verified by the response team."
+      };
+    }
+
+    $("analyzeBtn").addEventListener("click", async () => {
+      const message = $("msg").value.trim();
+      if (!message) {
+        setMessage("Please describe your emergency before analysis.", "error");
+        return;
+      }
+
+      $("analyzeBtn").disabled = true;
+      $("analysisResult").style.display = "block";
+      $("analysisText").textContent = "Analyzing request...";
+
+      try {
+        let result;
+
+        try {
+          result = await apiRequest("/analysis", {
+            method: "POST",
+            body: JSON.stringify({
+              text: message,
+              originalText: message,
+              category: $("category").value,
+              language: $("lang").value
+            })
+          });
+        } catch (error) {
+          console.warn("Server analysis unavailable; using local advisory:", error.message);
+          result = localAdvisory(message, $("category").value);
+        }
+
+        lastAnalysis = result;
+        const priority = result.priority || result.level || "REVIEW";
+        const explanation = result.message || result.reason ||
+          "Coordinator review is required before any response action.";
+
+        $("analysisText").textContent =
+          `Priority: ${priority}\n` +
+          `${explanation}\n\n` +
+          "ADVISORY ONLY — not a confirmed diagnosis or dispatch decision.";
+        setMessage("Advisory analysis completed. Coordinator verification is required.", "success");
+      } catch (error) {
+        $("analysisText").textContent = "Analysis could not be completed. Please submit the request for human review.";
+        setMessage(error.message, "error");
+      } finally {
+        $("analyzeBtn").disabled = false;
+      }
+    });
+
+    function derivePriority(category, analysis) {
+      if (analysis && analysis.priority) return analysis.priority;
+      return category === "medical" ? "CRITICAL" : "HIGH";
+    }
+
+    async function submitRequest() {
+      const message = $("msg").value.trim();
+      const category = $("category").value;
+
+      if (!message) {
+        setMessage("Please enter details about your emergency.", "error");
+        $("msg").focus();
+        return;
+      }
+
+      if (message.length < 8) {
+        setMessage("Please provide a little more detail so the coordinator can understand your situation.", "error");
+        $("msg").focus();
+        return;
+      }
+
+      $("saveBtn").disabled = true;
+      $("saveBtn").textContent = "SAVING REQUEST...";
+
+      try {
+        const item = {
+          clientId: makeClientId(),
+          language: $("lang").value,
+          originalText: message,
+          category,
+          coords: currentCoords || { lat: 16.4480, lng: 80.5680, sim: true },
+          analysisOnly: true,
+          priority: derivePriority(category, lastAnalysis),
+          status: "QUEUED_OFFLINE",
+          createdAt: new Date().toISOString()
+        };
+
+        await putQueue(item);
+        $("msg").value = "";
+        lastAnalysis = null;
+        $("analysisResult").style.display = "none";
+
+        if (navigator.onLine) {
+          setMessage("Request saved securely on this device. Synchronizing...", "");
+          await syncQueue();
+        } else {
+          setMessage("Request saved on this device. It will sync when internet returns.", "success");
+          await refreshTracker();
+        }
+      } catch (error) {
+        setMessage("Could not save request: " + error.message, "error");
+      } finally {
+        $("saveBtn").disabled = false;
+        $("saveBtn").textContent = "SEND EMERGENCY REQUEST";
+      }
+    }
+
+    $("saveBtn").addEventListener("click", submitRequest);
+
+    async function syncQueue() {
+      if (!navigator.onLine) {
+        setMessage("You are offline. Requests remain saved on this device.", "error");
+        await refreshTracker();
+        return;
+      }
+
+      const items = await getAllQueue();
+
+      if (!items.length) {
+        setMessage("No saved requests are waiting to sync.", "success");
+        await refreshTracker();
+        return;
+      }
+
+      try {
+        const result = await apiRequest("/incidents/sync", {
+          method: "POST",
+          body: JSON.stringify({ items })
+        });
+
+        // Prefer per-item acknowledgements when the backend supplies them.
+        // Older backend responses may provide only ok/count.
+        let acceptedIds = [];
+
+        if (Array.isArray(result.acceptedClientIds)) {
+          acceptedIds = result.acceptedClientIds;
+        } else if (result.ok === true) {
+          acceptedIds = items.map(item => item.clientId);
+        }
+
+        if (acceptedIds.length) {
+          await deleteQueueItems(acceptedIds);
+        }
+
+        const remaining = await getAllQueue();
+
+        if (remaining.length === 0) {
+          setMessage(`Sync completed. ${acceptedIds.length} request(s) acknowledged by the server.`, "success");
+        } else {
+          setMessage(`${acceptedIds.length} request(s) synced. ${remaining.length} request(s) remain saved locally.`, "error");
+        }
+
+        await refreshTracker();
+      } catch (error) {
+        setMessage("Sync failed. Your requests are still saved locally. " + error.message, "error");
+        await refreshTracker();
+      }
+    }
+
+    $("syncBtn").addEventListener("click", async () => {
+      $("syncBtn").disabled = true;
+      try {
+        await syncQueue();
+      } finally {
+        $("syncBtn").disabled = false;
+      }
+    });
+
+    const STATUS_ORDER = [
+      "QUEUED_OFFLINE",
+      "SYNCED_REVIEW",
+      "ASSIGNED",
+      "EN_ROUTE",
+      "DELIVERED"
+    ];
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+    }
+
+    function statusLabel(status) {
+      return ({
+        QUEUED_OFFLINE: "QUEUED OFFLINE",
+        SYNCED_REVIEW: "SYNCED · REVIEW",
+        ASSIGNED: "ASSIGNED",
+        EN_ROUTE: "EN ROUTE",
+        DELIVERED: "DELIVERED"
+      })[status] || String(status || "PENDING").replaceAll("_", " ");
+    }
+
+    function renderSteps(status) {
+      const index = Math.max(0, STATUS_ORDER.indexOf(status));
+      const steps = $("stepper").querySelectorAll(".step");
+
+      steps.forEach((step, i) => {
+        step.classList.toggle("done", i < index);
+        step.classList.toggle("current", i === index);
+      });
+    }
+
+    function renderIncident(item, local = false) {
+      const status = item.status || "QUEUED_OFFLINE";
+      const priority = item.priority || "HIGH";
+      const text = item.originalText || item.message || "Emergency request";
+      const date = item.createdAt ? new Date(item.createdAt).toLocaleString() : "Time unavailable";
+      const category = item.category || "Emergency";
+      const id = item.clientId || item.id || "";
+
+      return `
+        <div class="incident">
+          <div class="incident-top">
+            <strong>${escapeHtml(category.toUpperCase())} · ${escapeHtml(priority)}</strong>
+            <span class="tag ${priority === "CRITICAL" ? "critical" : status === "DELIVERED" ? "delivered" : ""}">
+              ${escapeHtml(statusLabel(status))}
+            </span>
+          </div>
+          <p>${escapeHtml(text)}</p>
+          <small>${local ? "STORED ON THIS DEVICE" : "SERVER RECORD"} · ${escapeHtml(date)}</small>
+          <div class="helper">Reference: ${escapeHtml(id)}</div>
+        </div>
+      `;
+    }
+
+    async function refreshTracker() {
+      const list = $("trackerList");
+
+      try {
+        const [localItems, serverData] = await Promise.all([
+          getAllQueue(),
+          apiRequest("/state")
+        ]);
+
+        const serverItems = Array.isArray(serverData.incidents) ? serverData.incidents : [];
+        const serverIds = new Set(serverItems.map(item => item.clientId).filter(Boolean));
+        const pendingLocal = localItems.filter(item => !serverIds.has(item.clientId));
+
+        const all = [
+          ...pendingLocal.map(item => ({ ...item, _local: true })),
+          ...serverItems
+        ].sort((a, b) =>
+          new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
+        );
+
+        if (!all.length) {
+          list.innerHTML = '<div class="empty">No requests yet. Your submitted requests will appear here.</div>';
+          renderSteps("QUEUED_OFFLINE");
+          return;
+        }
+
+        list.innerHTML = all.map(item => renderIncident(item, !!item._local)).join("");
+        renderSteps(all[0].status || "QUEUED_OFFLINE");
+      } catch (error) {
+        const localItems = await getAllQueue().catch(() => []);
+        if (localItems.length) {
+          list.innerHTML = localItems.map(item => renderIncident(item, true)).join("");
+          renderSteps("QUEUED_OFFLINE");
+        } else {
+          list.innerHTML = '<div class="empty">Unable to reach the server. Your device is ready to store a new request offline.</div>';
+        }
+      }
+    }
+
+    function speakBriefing() {
+      if (!("speechSynthesis" in window)) {
+        setMessage("Voice briefing is not supported by this browser.", "error");
+        return;
+      }
+
+      const language = $("lang").value;
+      const messages = {
+        en: "Welcome to Sahaaya Grid. Describe your emergency, choose the category, and capture your location. Your request can be saved offline. A coordinator must review and approve response actions.",
+        te: "సహాయ గ్రిడ్‌కు స్వాగతం. మీ అత్యవసర పరిస్థితిని వివరించండి, విభాగాన్ని ఎంచుకోండి, మీ లొకేషన్‌ను నమోదు చేయండి. ఇంటర్నెట్ లేకపోయినా మీ అభ్యర్థన సేవ్ అవుతుంది. స్పందన చర్యలకు కోఆర్డినేటర్ ఆమోదం అవసరం.",
+        hi: "सहाय ग्रिड में आपका स्वागत है। अपनी आपात स्थिति बताएं, श्रेणी चुनें और अपना स्थान दर्ज करें। इंटरनेट न होने पर भी आपका अनुरोध सुरक्षित रहेगा। कार्रवाई के लिए समन्वयक की मंजूरी आवश्यक है।"
+      };
+
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(messages[language] || messages.en);
+      utterance.lang = language === "te" ? "te-IN" : language === "hi" ? "hi-IN" : "en-IN";
+      utterance.rate = 0.92;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    $("voiceBriefBtn").addEventListener("click", speakBriefing);
+
+    window.addEventListener("online", async () => {
+      updateNetworkStatus();
+      setMessage("Internet restored. Synchronizing saved requests...", "");
+      await syncQueue();
+    });
+
+    window.addEventListener("offline", () => {
+      updateNetworkStatus();
+      setMessage("Internet disconnected. New requests will be saved locally.", "error");
+    });
+
+    // Initial load and periodic refresh.
+    updateNetworkStatus();
+    refreshTracker();
+
+    setInterval(async () => {
+      if (navigator.onLine) {
+        await refreshTracker();
+      }
+    }, 5000);
+  </script>
+</body>
+</html>

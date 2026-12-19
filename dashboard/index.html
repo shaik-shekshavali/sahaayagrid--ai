@@ -1,0 +1,811 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAHAAYAGRID AI — Coordinator Control Room</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <style>
+    body {
+      font-family: system-ui, Arial, sans-serif;
+      margin: 0;
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+
+    .banner {
+      background: #b45309;
+      color: #fff;
+      text-align: center;
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .connection {
+      text-align: right;
+      padding: 10px 20px;
+      font-size: 13px;
+    }
+
+    #connectionStatus {
+      font-weight: bold;
+      color: #facc15;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 14px;
+      max-width: 1280px;
+      margin: 14px auto;
+      padding: 0 14px 30px;
+    }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      border: 1px solid #334155;
+    }
+
+    #map {
+      height: 420px;
+      border-radius: 10px;
+    }
+
+    .kpis {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .kpi {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 14px;
+      min-width: 150px;
+    }
+
+    .kpi .v {
+      font-size: 20px;
+      font-weight: 800;
+      color: #38bdf8;
+    }
+
+    button, select {
+      padding: 8px 12px;
+      border: 0;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-right: 6px;
+      margin-top: 6px;
+    }
+
+    button {
+      background: #0284c7;
+      color: #fff;
+    }
+
+    button.danger { background: #dc2626; }
+    button.ok { background: #059669; }
+    button.secondary { background: #475569; color: white; }
+    button:disabled { opacity: .55; cursor: wait; }
+
+    select {
+      background: #f8fafc;
+      color: #0f172a;
+    }
+
+    .inc {
+      border-top: 1px solid #334155;
+      padding: 10px 0;
+      font-size: 13px;
+    }
+
+    .audit {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 12px;
+      max-height: 220px;
+      overflow: auto;
+    }
+
+    .audit div {
+      padding: 4px 0;
+      border-bottom: 1px dashed #334155;
+    }
+
+    .small-note {
+      color: #cbd5e1;
+      font-size: 12px;
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+
+    .cluster-bubble {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #f59e0b;
+      color: #111827;
+      border: 3px solid white;
+      font-weight: 800;
+      box-shadow: 0 0 12px #f59e0b;
+    }
+
+    /* Critical incident red blinking signal */
+    @keyframes sahaayaPulse {
+      0% {
+        transform: scale(.85);
+        opacity: .95;
+      }
+      70% {
+        transform: scale(2.1);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(2.1);
+        opacity: 0;
+      }
+    }
+
+    @keyframes sahaayaBlink {
+      0%, 100% {
+        opacity: 1;
+        box-shadow: 0 0 14px rgba(239,68,68,1);
+      }
+      50% {
+        opacity: .25;
+        box-shadow: 0 0 3px rgba(239,68,68,.3);
+      }
+    }
+
+    .hotspot-critical {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #ef4444;
+      border: 3px solid #fff;
+      position: relative;
+      box-shadow: 0 0 12px rgba(239,68,68,.9);
+      animation: sahaayaBlink 1s infinite;
+    }
+
+    .hotspot-critical::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border: 3px solid #ef4444;
+      border-radius: 9999px;
+      animation: sahaayaPulse 1.5s infinite;
+      pointer-events: none;
+    }
+
+    /* Delivered critical incident: solid red, no blinking */
+    .hotspot-critical-static {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #ef4444;
+      border: 3px solid #fff;
+      position: relative;
+      box-shadow: 0 0 12px rgba(239,68,68,.9);
+    }
+
+    .hotspot-normal {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #38bdf8;
+      border: 2px solid #fff;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hotspot-critical,
+      .hotspot-critical::after {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="banner">
+    SIMULATION ONLY — Coordinator Control Room (Human-in-the-Loop Approval Required)
+  </div>
+
+  <div class="connection">
+    Backend Status:
+    <span id="connectionStatus">CONNECTING...</span>
+  </div>
+
+  <div class="grid">
+
+    <div>
+      <div class="card">
+
+        <div class="kpis">
+          <div class="kpi">
+            <div style="font-size:11px;color:#94a3b8;">W1 WATER STOCK</div>
+            <div class="v" id="stockVal">250L</div>
+          </div>
+
+          <div class="kpi">
+            <div style="font-size:11px;color:#94a3b8;">UNMET DEMAND</div>
+            <div class="v" id="demandVal">500</div>
+          </div>
+
+          <div class="kpi">
+            <div style="font-size:11px;color:#94a3b8;">ROUTE RT_W1_VA</div>
+            <div class="v" id="routeVal">OPEN</div>
+          </div>
+        </div>
+
+        <button class="danger" id="closeRouteBtn">
+          Toggle RT_W1_VA Closure (+370)
+        </button>
+
+        <button class="ok" id="reserveBtn">
+          Reserve 50L (Atomic Lock)
+        </button>
+
+        <button class="secondary" id="routePlanBtn">
+          Plan Simulated Route
+        </button>
+
+        <div class="small-note" id="routePlanMsg">
+          Route planning is a local demonstration only, not live navigation.
+        </div>
+
+      </div>
+
+      <div class="card">
+        <div id="map"></div>
+
+        <div class="small-note">
+          Red blinking = active critical incident ·
+          Solid red = delivered critical incident ·
+          Blue = regular incident ·
+          Amber numbered circles = nearby incident clusters.
+        </div>
+      </div>
+    </div>
+
+    <div>
+
+      <div class="card">
+        <strong>Incoming Triage Queue (analysisOnly)</strong>
+        <div id="queueList">Loading...</div>
+      </div>
+
+      <div class="card">
+        <strong>Coordinator Voice Briefing</strong>
+
+        <div style="margin-top:8px;">
+          <select id="briefLang" aria-label="Briefing language">
+            <option value="te-IN">Telugu</option>
+            <option value="en-IN">English</option>
+            <option value="hi-IN">Hindi</option>
+          </select>
+
+          <button class="secondary" id="voiceBriefBtn">
+            Play Briefing
+          </button>
+        </div>
+
+        <div class="small-note" id="voiceMsg">
+          Uses your browser's built-in speech voice. Internet/API key not required.
+        </div>
+      </div>
+
+      <div class="card">
+        <strong>Immutable Audit Trail</strong>
+        <div class="audit" id="auditList"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    const API = "http://localhost:4000/api/v1";
+
+    const W1 = [16.4307, 80.5503];
+    const VA = [16.4620, 80.5820];
+
+    const map = L.map("map").setView([16.4480, 80.5680], 13);
+
+    L.tileLayer(
+      "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+      { maxZoom: 18 }
+    ).addTo(map);
+
+    L.circleMarker(W1, {
+      radius: 9,
+      color: "#38bdf8",
+      fillOpacity: 0.9
+    }).addTo(map).bindPopup("Warehouse W1");
+
+    let routeLine = L.polyline([W1, VA], {
+      color: "#22c55e",
+      weight: 5
+    }).addTo(map);
+
+    let markers = [];
+    let clusterMarkers = [];
+    let selectedIncidentId = null;
+    let refreshInProgress = false;
+    let latestIncidents = [];
+    let lastRouteClosed = null;
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[ch]);
+    }
+
+    function updateConnectionStatus(status) {
+      const el = document.getElementById("connectionStatus");
+      el.textContent = status;
+      el.style.color = status === "LIVE" ? "#4ade80" : "#f87171";
+    }
+
+    async function apiPost(path, body = {}) {
+      const res = await fetch(`${API}${path}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+
+      if (!res.ok) {
+        const detail = await res.json().catch(() => ({}));
+        throw new Error(detail.error || `Request failed (${res.status})`);
+      }
+
+      return res.json();
+    }
+
+    async function setStatus(id, status) {
+      try {
+        await apiPost(
+          `/incidents/${encodeURIComponent(id)}/status`,
+          { status }
+        );
+
+        await refresh();
+      } catch (error) {
+        console.error(error);
+        updateConnectionStatus("OFFLINE");
+        alert(error.message);
+      }
+    }
+
+    document.getElementById("closeRouteBtn").onclick = async () => {
+      try {
+        await apiPost("/simulations/route-closure");
+        await refresh();
+      } catch (error) {
+        updateConnectionStatus("OFFLINE");
+        alert(error.message);
+      }
+    };
+
+    document.getElementById("reserveBtn").onclick = async () => {
+      const targetId = selectedIncidentId;
+
+      try {
+        await apiPost("/stock/reserve", { liters: 50 });
+
+        if (targetId) {
+          await setStatus(targetId, "EN_ROUTE");
+        } else {
+          await refresh();
+        }
+      } catch (error) {
+        updateConnectionStatus("OFFLINE");
+        alert(error.message);
+      }
+    };
+
+    // GPS distance helper for visual grouping only.
+    function distanceKm(a, b) {
+      const rad = (x) => x * Math.PI / 180;
+
+      const dLat = rad(b.lat - a.lat);
+      const dLng = rad(b.lng - a.lng);
+
+      const x =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(rad(a.lat)) *
+        Math.cos(rad(b.lat)) *
+        Math.sin(dLng / 2) ** 2;
+
+      return 6371 * 2 *
+        Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+    }
+
+    function buildClusters(incidents) {
+      const groups = [];
+
+      for (const incident of incidents) {
+        if (
+          !incident.coords ||
+          !Number.isFinite(incident.coords.lat) ||
+          !Number.isFinite(incident.coords.lng)
+        ) continue;
+
+        let group = groups.find(
+          (g) => distanceKm(g.center, incident.coords) <= 1.2
+        );
+
+        if (!group) {
+          group = {
+            center: {
+              lat: incident.coords.lat,
+              lng: incident.coords.lng
+            },
+            items: []
+          };
+
+          groups.push(group);
+        }
+
+        group.items.push(incident);
+
+        const n = group.items.length;
+
+        group.center.lat +=
+          (incident.coords.lat - group.center.lat) / n;
+
+        group.center.lng +=
+          (incident.coords.lng - group.center.lng) / n;
+      }
+
+      return groups.filter((g) => g.items.length >= 2);
+    }
+
+    function renderMarkers(incidents) {
+      markers.forEach((m) => map.removeLayer(m));
+      clusterMarkers.forEach((m) => map.removeLayer(m));
+
+      markers = [];
+      clusterMarkers = [];
+
+      for (const inc of incidents) {
+        if (
+          !inc.coords ||
+          !Number.isFinite(inc.coords.lat) ||
+          !Number.isFinite(inc.coords.lng)
+        ) continue;
+
+        const isCritical = inc.priority === "CRITICAL";
+        const isDelivered = inc.status === "DELIVERED";
+
+        let markerClass = "hotspot-normal";
+
+        if (isCritical && !isDelivered) {
+          markerClass = "hotspot-critical";
+        } else if (isCritical && isDelivered) {
+          markerClass = "hotspot-critical-static";
+        }
+
+        const icon = L.divIcon({
+          className: "",
+          html: `<div class="${markerClass}"></div>`,
+          iconSize: [30, 30],
+          iconAnchor: [15, 15]
+        });
+
+        const popup = `
+          <b>Incident ID:</b> ${escapeHtml(inc.id)}<br>
+          <b>Priority:</b> ${escapeHtml(inc.priority)}<br>
+          <b>Category:</b> ${escapeHtml(inc.category)}<br>
+          <b>Description:</b> ${escapeHtml(inc.originalText)}<br>
+          <b>Status:</b> ${escapeHtml(inc.status)}<br>
+          <b>GPS:</b> ${inc.coords.lat}, ${inc.coords.lng}<br>
+          <b>GPS Valid:</b> ${inc.gpsValid === false ? "No" : "Yes"}<br>
+          <b>Analysis:</b> analysisOnly
+        `;
+
+        const marker = L.marker(
+          [inc.coords.lat, inc.coords.lng],
+          { icon }
+        ).addTo(map).bindPopup(popup);
+
+        marker.on("click", () => {
+          map.setView(
+            [inc.coords.lat, inc.coords.lng],
+            16,
+            { animate: true }
+          );
+        });
+
+        markers.push(marker);
+      }
+
+      // Hide cluster bubbles when zoomed in, so individual signals are visible.
+      if (map.getZoom() < 15) {
+        for (const group of buildClusters(incidents)) {
+          const criticalCount = group.items.filter(
+            (x) => x.priority === "CRITICAL"
+          ).length;
+
+          const icon = L.divIcon({
+            className: "",
+            html: `<div class="cluster-bubble">${group.items.length}</div>`,
+            iconSize: [40, 40],
+            iconAnchor: [20, 20]
+          });
+
+          const cluster = L.marker(
+            [group.center.lat, group.center.lng],
+            { icon }
+          ).addTo(map).bindPopup(`
+            <b>Nearby incident cluster</b><br>
+            ${group.items.length} incidents<br>
+            ${criticalCount} critical<br>
+            <small>Visual grouping within 1.2 km; not a flood prediction.</small>
+          `);
+
+          cluster.on("click", () => {
+            map.setView(
+              [group.center.lat, group.center.lng],
+              16,
+              { animate: true }
+            );
+          });
+
+          clusterMarkers.push(cluster);
+        }
+      }
+    }
+
+    // Re-render markers whenever zoom changes.
+    map.on("zoomend", () => {
+      renderMarkers(latestIncidents);
+    });
+
+    async function planRoute() {
+      const button = document.getElementById("routePlanBtn");
+      const msg = document.getElementById("routePlanMsg");
+
+      button.disabled = true;
+
+      try {
+        const result = await apiPost("/simulations/route-plan");
+
+        map.removeLayer(routeLine);
+
+        routeLine = L.polyline(result.coordinates, {
+          color: "#a78bfa",
+          weight: 6,
+          dashArray: "8, 8"
+        }).addTo(map);
+
+        map.fitBounds(routeLine.getBounds(), {
+          padding: [25, 25]
+        });
+
+        msg.textContent =
+          `${result.routeName}. ${result.warning}`;
+
+      } catch (error) {
+        msg.textContent =
+          `Route plan unavailable: ${error.message}`;
+
+        updateConnectionStatus("OFFLINE");
+
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    document.getElementById("routePlanBtn").onclick = planRoute;
+
+    function buildBriefing(incidents, lang) {
+      const open = incidents.filter(
+        (x) => x.status !== "DELIVERED"
+      );
+
+      const critical = open.filter(
+        (x) => x.priority === "CRITICAL"
+      ).length;
+
+      const high = open.filter(
+        (x) => x.priority === "HIGH"
+      ).length;
+
+      if (lang === "te-IN") {
+        return `సహాయాగ్రిడ్ సమీక్ష. మొత్తం ${open.length} పెండింగ్ అభ్యర్థనలు ఉన్నాయి. వాటిలో ${critical} అత్యవసర అభ్యర్థనలు, ${high} అధిక ప్రాధాన్యత అభ్యర్థనలు ఉన్నాయి. దయచేసి ప్రతి అభ్యర్థనను పరిశీలించి, అవసరమైన నిర్ణయాన్ని సమన్వయకర్తగా మీరు తీసుకోండి. ఇది సిమ్యులేషన్ మాత్రమే.`;
+      }
+
+      if (lang === "hi-IN") {
+        return `सहायाग्रिड समीक्षा। कुल ${open.length} अनुरोध लंबित हैं। इनमें ${critical} गंभीर और ${high} उच्च प्राथमिकता वाले अनुरोध हैं। कृपया प्रत्येक अनुरोध की जाँच करें। अंतिम निर्णय समन्वयक द्वारा ही लिया जाना चाहिए। यह केवल सिमुलेशन है।`;
+      }
+
+      return `SAHAAYAGRID review. There are ${open.length} pending requests, including ${critical} critical and ${high} high-priority requests. Please review each request. The coordinator must make all decisions. This is a simulation only.`;
+    }
+
+    document.getElementById("voiceBriefBtn").onclick = () => {
+      const msg = document.getElementById("voiceMsg");
+
+      if (!("speechSynthesis" in window)) {
+        msg.textContent =
+          "Speech synthesis is not supported by this browser.";
+        return;
+      }
+
+      speechSynthesis.cancel();
+
+      const lang = document.getElementById("briefLang").value;
+
+      const utterance = new SpeechSynthesisUtterance(
+        buildBriefing(latestIncidents, lang)
+      );
+
+      utterance.lang = lang;
+      utterance.rate = 0.92;
+
+      utterance.onstart = () => {
+        msg.textContent = "Playing coordinator briefing...";
+      };
+
+      utterance.onend = () => {
+        msg.textContent = "Briefing completed.";
+      };
+
+      utterance.onerror = () => {
+        msg.textContent =
+          "Browser voice playback failed. Check available system voices.";
+      };
+
+      speechSynthesis.speak(utterance);
+    };
+
+    async function refresh() {
+      if (refreshInProgress) return;
+
+      refreshInProgress = true;
+
+      try {
+        const res = await fetch(`${API}/state`, {
+          cache: "no-store"
+        });
+
+        if (!res.ok) {
+          throw new Error("Backend response error");
+        }
+
+        const s = await res.json();
+
+        updateConnectionStatus("LIVE");
+
+        document.getElementById("stockVal").textContent =
+          `${s.warehouseW1Liters}L`;
+
+        document.getElementById("demandVal").textContent =
+          s.routeClosed
+            ? `${s.unmetDemand} (+370)`
+            : `${s.unmetDemand}`;
+
+        const routeElement =
+          document.getElementById("routeVal");
+
+        routeElement.textContent =
+          s.routeClosed ? "CLOSED" : "OPEN";
+
+        routeElement.style.color =
+          s.routeClosed ? "#f87171" : "#4ade80";
+
+        // Redraw route only when closure state changes.
+        if (lastRouteClosed !== s.routeClosed) {
+          map.removeLayer(routeLine);
+
+          routeLine = L.polyline([W1, VA], {
+            color: s.routeClosed ? "#ef4444" : "#22c55e",
+            weight: 5,
+            dashArray: s.routeClosed ? "10, 10" : null
+          }).addTo(map);
+
+          lastRouteClosed = s.routeClosed;
+        }
+
+        latestIncidents = Array.isArray(s.incidents)
+          ? s.incidents
+          : [];
+
+        if (
+          !selectedIncidentId &&
+          latestIncidents.length
+        ) {
+          selectedIncidentId = latestIncidents[0].id;
+        }
+
+        document.getElementById("queueList").innerHTML =
+          latestIncidents.length
+            ? latestIncidents.map((inc) => `
+                <div class="inc">
+                  <b>${escapeHtml(inc.priority)}</b>
+                  · ${escapeHtml(inc.category)}
+                  · <span>${escapeHtml(inc.status)}</span>
+
+                  <div>${escapeHtml(inc.originalText)}</div>
+
+                  <div class="small-note">
+                    Analysis:
+                    ${escapeHtml(inc.analysis?.method || "legacy")}
+                    · analysisOnly: true
+                  </div>
+
+                  <button onclick="setStatus('${encodeURIComponent(inc.id)}','ASSIGNED')">
+                    Approve &amp; Assign
+                  </button>
+
+                  <button class="ok"
+                    onclick="setStatus('${encodeURIComponent(inc.id)}','DELIVERED')">
+                    Mark Delivered
+                  </button>
+                </div>
+              `).join("")
+            : `
+              <div style="color:#94a3b8;font-size:13px;padding-top:8px;">
+                No synced requests yet. Submit one from web/help.html.
+              </div>
+            `;
+
+        document.getElementById("auditList").innerHTML =
+          (s.auditLog || [])
+            .map((a) => `
+              <div>
+                [${escapeHtml(a.action)}]
+                ${escapeHtml(a.detail)}
+              </div>
+            `).join("");
+
+        renderMarkers(latestIncidents);
+
+      } catch (error) {
+        console.error("Backend connection failed:", error);
+        updateConnectionStatus("OFFLINE");
+
+      } finally {
+        refreshInProgress = false;
+      }
+    }
+
+    // Decode URL-encoded ID passed from inline queue buttons.
+    const originalSetStatus = setStatus;
+
+    window.setStatus = (id, status) => {
+      return originalSetStatus(
+        decodeURIComponent(id),
+        status
+      );
+    };
+
+    refresh();
+
+    setInterval(refresh, 2500);
+
+  </script>
+</body>
+</html>
